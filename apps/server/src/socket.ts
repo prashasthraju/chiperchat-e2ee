@@ -52,6 +52,11 @@ export function initializeSocket(server: HttpServer) {
   io.on("connection", (socket) => {
     const { userId, deviceId } = socket.data as SocketAuth;
 
+    console.log(`[socket] connected user=${userId} device=${deviceId}`);
+    socket.on("disconnect", (reason) => {
+      console.log(`[socket] disconnected user=${userId} device=${deviceId} (${reason})`);
+    });
+
     joinMailbox(socket, userId, deviceId);
     void touchDevice(userId, deviceId);
     flushMailbox(socket, userId, deviceId).catch((error: unknown) => {
@@ -61,6 +66,7 @@ export function initializeSocket(server: HttpServer) {
     socket.on(MAILBOX_ACK_EVENT, (ids: unknown) => {
       if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string")) return;
 
+      console.log(`[socket] ack user=${userId} device=${deviceId} count=${ids.length}`);
       acknowledgeEnvelopes(userId, deviceId, ids as string[]).catch((error: unknown) => {
         console.error("Mailbox acknowledge failed:", error);
       });

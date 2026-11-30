@@ -38,7 +38,8 @@ export async function openBrowserDevice(userId: string): Promise<BrowserDevice> 
 
   return {
     storage: await indexedDbStore(),
-    ...(marker ? { deviceId: marker.deviceId } : {}),
+    // Markers written by earlier builds may hold a linked-device id (> 1).
+    ...(marker?.deviceId === 1 ? { deviceId: 1 } : {}),
     remember(deviceId) {
       localStorage.setItem(OWNER_KEY, JSON.stringify({ userId, deviceId }));
     }

@@ -5,6 +5,8 @@ import type { Session } from "./session";
 
 export type ChatState =
   | { phase: "starting" }
+  // Another tab of this account holds the client; this one takes over when it closes.
+  | { phase: "waiting" }
   | { phase: "ready"; chat: CipherChat }
   | { phase: "error"; error: Error };
 
@@ -19,9 +21,11 @@ export function useCipherChat(session: Session): ChatState {
 
   useEffect(() => {
     let active = true;
-    setState({ phase: "starting" });
-
-    const lease = acquireChat(userId, () => tokenRef.current);
+    const lease = acquireChat(
+      userId,
+      () => tokenRef.current,
+      () => active && setState((current) => (current.phase === "ready" ? current : { phase: "waiting" }))
+    );
     lease.promise.then(
       (chat) => active && setState({ phase: "ready", chat }),
       (error: unknown) =>

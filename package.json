@@ -10,7 +10,7 @@
   "scripts": {
     "dev:web": "npm run dev --workspace=apps/web",
     "build:web": "npm run build --workspace=apps/web",
-    "test": "echo \"Tests will be configured later\"",
+    "test": "npm test --workspace=@cipherchat/crypto && npm run test:e2e --workspace=web",
     "build:packages": "npm run build --workspace=@cipherchat/shared && npm run build --workspace=@cipherchat/crypto",
     "dev:server": "npm run dev --workspace=server",
     "e2e": "npm run e2e --workspace=@cipherchat/crypto"

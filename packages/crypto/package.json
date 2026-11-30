@@ -13,7 +13,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "e2e": "tsx scripts/e2e.ts"
+    "e2e": "tsx scripts/e2e.ts",
+    "test": "node --import tsx --test --test-concurrency=1 --test-force-exit test/*.test.ts"
   },
   "dependencies": {
     "@cipherchat/shared": "^1.0.0",

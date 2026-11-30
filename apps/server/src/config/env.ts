@@ -15,6 +15,8 @@ const schema = z.object({
     .string()
     .default("http://localhost:5173,http://127.0.0.1:5173")
     .transform((value) => value.split(",").map((origin) => origin.trim())),
+  // Auth attempts allowed per client address per minute.
+  AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(20),
   POSTGRES_HOST: z.string().default("localhost"),
   POSTGRES_PORT: z.coerce.number().int().positive().default(5433),
   POSTGRES_PASSWORD: z.string().min(1),

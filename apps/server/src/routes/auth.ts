@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { AuthResponse, User } from "@cipherchat/shared";
 import { pool } from "../config/db.js";
+import { env } from "../config/env.js";
 import { HttpError } from "../lib/http-error.js";
 import { signToken } from "../lib/jwt.js";
 import {
@@ -35,7 +36,7 @@ const toUser = (row: Pick<UserRow, "username" | "created_at">): User => ({
 
 export const authRouter = Router();
 
-authRouter.use(rateLimit(20, 60_000));
+authRouter.use(rateLimit(env.AUTH_RATE_LIMIT, 60_000));
 
 authRouter.post("/register", async (req, res) => {
   const { username, password } = credentials.parse(req.body);

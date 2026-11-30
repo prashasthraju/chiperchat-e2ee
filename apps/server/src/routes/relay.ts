@@ -11,7 +11,8 @@ import { authedUserId, requireAuth } from "../middleware/auth.js";
 import * as relay from "../services/relay.js";
 
 const deviceId = z.coerce.number().int().min(1).max(5);
-const userId = z.string().min(1).max(64);
+// Same shape registration enforces, so malformed ids never reach a query.
+const userId = z.string().regex(/^[a-z0-9_]{3,32}$/);
 const base64 = z.string().min(1).max(8192);
 
 const identity = z.object({

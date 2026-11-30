@@ -8,14 +8,31 @@ import { env } from "./config/env.js";
 import { HttpError } from "./lib/http-error.js";
 import { authRouter } from "./routes/auth.js";
 import { relayRouter } from "./routes/relay.js";
+import { usersRouter } from "./routes/users.js";
 
 const app = express();
+
+// Behind the dev proxy on this machine: trust its X-Forwarded-For so the rate
+// limiter keys on the real client instead of 127.0.0.1.
+app.set("trust proxy", "loopback");
 
 app.use(cors({
   origin: env.CLIENT_ORIGIN
 }));
 
 app.use(express.json({ limit: "2mb" }));
+
+// One line per request: method, path, status, duration. No bodies or tokens.
+app.use((req, res, next) => {
+  const started = Date.now();
+  res.on("finish", () => {
+    const user = res.locals["userId"] as string | undefined;
+    console.log(
+      `[http] ${req.method} ${req.path} ${res.statusCode} ${Date.now() - started}ms${user ? ` user=${user}` : ""}`
+    );
+  });
+  next();
+});
 
 app.get("/health", (_req, res) => {
   res.json({
@@ -45,6 +62,7 @@ app.get("/db-health", async (_req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/relay", relayRouter);
+app.use("/api/users", usersRouter);
 
 const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof HttpError) {

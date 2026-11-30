@@ -12,6 +12,19 @@ function Authenticated({ session, onSignOut }: { session: Session; onSignOut: ()
   if (state.phase === "error") {
     return <KeyProblem session={session} error={state.error} onSignOut={onSignOut} />;
   }
+  if (state.phase === "waiting") {
+    return (
+      <main className="auth">
+        <div className="card">
+          <h1>Open in another tab</h1>
+          <p className="muted">
+            CipherChat is already running for this account in another tab or window.
+            Close it and this tab will take over.
+          </p>
+        </div>
+      </main>
+    );
+  }
   if (state.phase === "starting") {
     return <main className="auth"><p className="muted">Setting up encryption keys…</p></main>;
   }
@@ -55,7 +68,8 @@ function App() {
       />
     );
   }
-  return <Authenticated session={session} onSignOut={signOut} />;
+  // Keyed so a different user always starts from a fresh "starting" state.
+  return <Authenticated key={session.user.id} session={session} onSignOut={signOut} />;
 }
 
 export default App;

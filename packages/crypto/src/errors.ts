@@ -30,3 +30,14 @@ export class LocalDeviceOwnedByOtherUserError extends Error {
     super(`This browser holds the encryption keys of "${ownerUserId}"`);
   }
 }
+
+// A contact's identity key on the server no longer matches the one this device
+// pinned (they reinstalled, or someone is impersonating them). Sending and
+// receiving are blocked until the user trusts the new identity.
+export class ContactIdentityChangedError extends Error {
+  override name = "ContactIdentityChangedError";
+
+  constructor(readonly peer: string) {
+    super(`${peer}'s security keys have changed`);
+  }
+}

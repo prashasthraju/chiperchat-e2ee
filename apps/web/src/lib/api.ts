@@ -1,4 +1,4 @@
-import type { AuthCredentials, AuthResponse, RelayErrorBody } from "@cipherchat/shared";
+import type { AuthCredentials, AuthResponse, RelayErrorBody, UserLookup } from "@cipherchat/shared";
 import { SERVER_URL } from "./config";
 
 export class ApiError extends Error {
@@ -47,5 +47,10 @@ export const login = (credentials: AuthCredentials) =>
 
 export const fetchMe = (token: string) =>
   call<AuthResponse["user"]>("/api/auth/me", {
+    headers: { authorization: `Bearer ${token}` }
+  });
+
+export const lookupUser = (token: string, username: string) =>
+  call<UserLookup>(`/api/users/${encodeURIComponent(username)}`, {
     headers: { authorization: `Bearer ${token}` }
   });
